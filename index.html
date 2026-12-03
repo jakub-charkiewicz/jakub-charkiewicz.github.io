@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open-source gaming tools and data | Jakub Charkiewicz</title>
+<meta name="description" content="Small, tested libraries and open datasets for PC gamers: anti-cheat database, ban figures, FOV and sensitivity conversion, CS2 crosshair codes and SteamID conversion.">
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--text:#1b1d21;--muted:#5d636d;--line:#e3e4e1;--accent:#1f6feb;--tag:#eef2f7}
+@media (prefers-color-scheme:dark){:root{--bg:#121417;--card:#1a1d22;--text:#e8eaed;--muted:#9aa1ab;--line:#2a2e35;--accent:#6ea8fe;--tag:#232831}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:880px;margin:0 auto;padding:48px 16px 64px}
+h1{font-size:1.9rem;line-height:1.25;margin:0 0 8px}
+.lede{color:var(--muted);margin:0 0 32px;max-width:640px}
+h2{font-size:1rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:40px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 18px 14px;display:flex;flex-direction:column}
+.card h3{margin:0 0 6px;font-size:1.05rem}
+.card p{margin:0 0 12px;color:var(--muted);font-size:.94rem;flex:1}
+.links{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.92rem}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+.tag{display:inline-block;background:var(--tag);border-radius:4px;padding:0 6px;font-size:.78rem;color:var(--muted);margin-left:6px;vertical-align:2px}
+footer{margin-top:48px;color:var(--muted);font-size:.88rem;border-top:1px solid var(--line);padding-top:16px}
+</style>
+</head>
+<body>
+<main>
+<h1>Open-source gaming tools and data</h1>
+<p class="lede">Small, tested libraries and sourced datasets for PC gamers, each with a free web version that needs no sign-up. Code is MIT; data is CC BY 4.0.</p>
+
+<h2>Datasets</h2>
+<div class="grid">
+<div class="card"><h3>Anti-Cheat Database <span class="tag">CSV · JSON</span></h3>
+<p>Which anti-cheat 72 PC games run, whether it's kernel-level, the ban type, Steam Deck rating and Secure Boot or TPM needs, each row linked to its sources.</p>
+<div class="links"><a href="https://github.com/jakub-charkiewicz/anti-cheat-database">Dataset on GitHub</a><a href="https://gcscheats.com/tools/anti-cheat-database/">Searchable anti-cheat database</a></div></div>
+<div class="card"><h3>Anti-Cheat Ban Figures 2026 <span class="tag">CSV · JSON</span></h3>
+<p>16 official ban figures from 10 publishers, from Apex Legends to Escape from Tarkov, each read on the publisher's own page.</p>
+<div class="links"><a href="https://github.com/jakub-charkiewicz/anti-cheat-ban-report-2026">Dataset on GitHub</a><a href="https://gcscheats.com/anti-cheat/ban-report/">Anti-Cheat Ban Report 2026</a></div></div>
+</div>
+
+<h2>Libraries</h2>
+<div class="grid">
+<div class="card"><h3>FOV Converter <span class="tag">Python · JS</span></h3>
+<p>Carry your field of view between 14 games and any aspect ratio, with Apex's compressed slider and each game's range built in.</p>
+<div class="links"><a href="https://github.com/jakub-charkiewicz/fov-converter">Source</a><a href="https://gcscheats.com/tools/fov-converter/">FOV calculator</a></div></div>
+<div class="card"><h3>Sensitivity Conversion <span class="tag">Python · JSON</span></h3>
+<p>Multipliers for 17 shooters that keep your cm/360 the same when you switch games.</p>
+<div class="links"><a href="https://github.com/jakub-charkiewicz/game-sensitivity-conversion">Source</a><a href="https://gcscheats.com/tools/sensitivity-converter/">Sensitivity converter with eDPI</a></div></div>
+<div class="card"><h3>CS2 Crosshair Share Code <span class="tag">Python · JS</span></h3>
+<p>Encode and decode the new CS + 44 character crosshair codes and turn them into console commands.</p>
+<div class="links"><a href="https://github.com/jakub-charkiewicz/cs2-crosshair-code">Source</a><a href="https://gcscheats.com/tools/crosshair-generator/">CS2 crosshair generator</a></div></div>
+<div class="card"><h3>SteamID Converter <span class="tag">Python · JS</span></h3>
+<p>SteamID64, STEAM_1:0:x, [U:1:x], account ID and profile URL, from any one of them.</p>
+<div class="links"><a href="https://github.com/jakub-charkiewicz/steamid-converter">Source</a><a href="https://gcscheats.com/tools/steamid-converter/">SteamID converter</a></div></div>
+</div>
+
+<h2>More web tools</h2>
+<div class="grid">
+<div class="card"><h3>VAC Ban Checker</h3>
+<p>Check any Steam account for VAC, game, community and trade bans from a profile link, SteamID or name.</p>
+<div class="links"><a href="https://gcscheats.com/tools/vac-ban-checker/">Steam VAC ban checker</a></div></div>
+<div class="card"><h3>All free tools</h3>
+<p>Every tool in one place, with the anti-cheat guides for each game.</p>
+<div class="links"><a href="https://gcscheats.com/tools/">Free gaming tools</a></div></div>
+</div>
+
+<footer>Maintained by Jakub Charkiewicz · Web versions hosted at <a href="https://gcscheats.com/">gcscheats.com</a> · Found a mistake? Open an issue on the repo.</footer>
+</main>
+</body>
+</html>
