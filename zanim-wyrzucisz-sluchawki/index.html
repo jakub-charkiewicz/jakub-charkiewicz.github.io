@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zanim wyrzucisz słuchawki</title>
+<meta name="description" content="Zepsute słuchawki? Zaznacz usterkę i sprawdź po kolei: reklamacja, naprawa, oddanie dalej, elektroodpady. Bezpłatnie i bez konta.">
+<link rel="canonical" href="https://jakub-charkiewicz.github.io/zanim-wyrzucisz-sluchawki/">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#f4f4f2);--mut:light-dark(#4d4d4d,#b9bcc2);--pan:light-dark(#f1f1ee,#1a1f27);--r:#e6261f;--b:light-dark(#0a5cff,#5b93ff);--y:#ffb400;--g:light-dark(#008a4d,#1fc47c);--off:light-dark(#c9c9c6,#454b55)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+.w{max-width:1080px;margin:0 auto;padding:0 20px}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;font-weight:800;margin:0 0 12px;text-wrap:balance}
+h2{font-size:24px;line-height:1.2;font-weight:800;margin:0 0 8px}
+p{margin:0 0 12px;max-width:66ch}a{color:var(--b)}
+:focus-visible{outline:3px solid var(--b);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap"></head><body>
+<style>
+header.w{padding-block:40px 26px}
+form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;background:var(--pan);padding:22px;border-radius:6px}
+label{font-weight:600;display:block;margin-bottom:6px}
+select{width:100%;min-height:48px;font:inherit;font-size:16px;padding:8px 10px;border:2px solid var(--ink);border-radius:4px;background:var(--bg);color:var(--ink)}
+.ck{grid-column:1/-1;display:flex;gap:12px;align-items:flex-start;margin:0;font-weight:400;min-height:44px}
+.ck input{width:24px;height:24px;margin:2px 0 0;flex:none;accent-color:#0a5cff}
+@media(max-width:720px){form{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="w"><h1>Zanim wyrzucisz słuchawki</h1><p>Zaznacz, co się stało. Zobaczysz trasę: co sprawdzić, czy możesz je zareklamować, jak je naprawić i gdzie je oddać, gdy naprawa się nie uda.</p></header>
+<main class="w">
+<form id="f">
+<div><label for="kind">Jakie słuchawki?</label><select id="kind"><option value="bt">Bezprzewodowe nauszne</option><option value="wire">Przewodowe</option><option value="tws">Małe, z etui ładującym</option></select></div>
+<div><label for="fault">Co się dzieje?</label><select id="fault"></select></div>
+<div><label for="when">Skąd je masz?</label><select id="when"><option value="new">Ze sklepu, mniej niż 2 lata temu</option><option value="old">Ze sklepu, ponad 2 lata temu</option><option value="priv">Od osoby prywatnej albo nie pamiętam</option></select></div>
+<label class="ck" for="dmg"><input type="checkbox" id="dmg"><span>Upadły, zalały się albo część po prostu się zużyła</span></label>
+</form>
+<style>
+#line{list-style:none;margin:34px 0 0;padding:0}
+#line li{position:relative;padding:0 0 30px 58px}
+#line li::before{content:"";position:absolute;left:14px;top:14px;bottom:-14px;width:12px;background:var(--c)}
+#line li:last-child::before{display:none}
+#line li::after{content:"";position:absolute;left:4px;top:0;width:32px;height:32px;border-radius:50%;background:var(--bg);border:8px solid var(--c)}
+#line li.off{--c:var(--off);color:var(--mut)}#line li.off h2{font-weight:600;font-size:19px}
+#line li.go::after{background:var(--c)}
+#line ul{margin:0 0 6px;padding-left:20px}#line ul li{padding:0 0 6px;position:static}#line ul li::before,#line ul li::after{display:none}
+details{margin:4px 0 8px}summary{cursor:pointer;font-weight:600;min-height:44px;padding:9px 0}textarea{width:100%;max-width:640px;font:inherit;font-size:16px;line-height:1.5;padding:12px;border:2px solid var(--ink);border-radius:4px;background:var(--bg);color:var(--ink);display:block;margin-bottom:10px}button{min-height:46px;padding:10px 18px;font:inherit;font-weight:600;border:0;border-radius:4px;background:#0a5cff;color:#fff;cursor:pointer}
+.src{font-size:15px;color:var(--mut)}
+#stop{background:var(--r);color:#fff;padding:20px 22px;border-radius:6px;margin-top:26px}#stop[hidden]{display:none}#stop p{margin:0}
+</style>
+<div id="stop" role="alert" hidden><h2>Przestań ich używać i nie ładuj ich</h2><p>Spuchnięty lub gorący akumulator może się zapalić. Nie naciskaj go, nie przekłuwaj i nie otwieraj obudowy. Trzymaj go z dala od rzeczy łatwopalnych. Jeśli widzisz dym albo ogień, odsuń się i zadzwoń pod 112.</p></div>
+<ol id="line" aria-live="polite"></ol>
+<style>
+footer{border-top:4px solid var(--ink);margin-top:20px;padding:22px 0 50px}
+</style>
+<footer><h2>Skąd te zasady</h2>
+<p>O reklamacji: <a href="https://uokik.gov.pl/Download/716">schemat Urzędu Ochrony Konkurencji i Konsumentów</a>. O zbiórce sprzętu: <a href="https://www.gov.pl/web/gios/informacje-ogolne">Główny Inspektorat Ochrony Środowiska</a>. Oceny naprawialności konkretnych modeli bezprzewodowych: <a href="https://www.ifixit.com/repairability/wireless-headphones-repairability-scores">iFixit</a> (po angielsku).</p>
+<p class="src">Prototyp. Informacje ogólne, nie porada prawna. Autor: <a href="https://theaudiostuff.com/">Jakub Charkiewicz, The Audio Stuff</a>. Zobacz też <a href="https://jakub-charkiewicz.github.io/bezpieczna-glosnosc/">kalkulator bezpiecznej głośności</a>.</p></footer>
+</main>
+<script>{
+const $=i=>document.getElementById(i),C=['var(--b)','var(--y)','var(--g)','var(--b)','var(--r)'];
+const F={
+side:['Jedna strona nie gra albo trzeszczy',{bt:1,wire:1,tws:1}],
+pads:['Zużyte poduszki lub gumki',{bt:1,wire:1,tws:1}],
+batt:['Bateria szybko się rozładowuje',{bt:1,tws:1}],
+dead:['Nie włączają się lub nie łączą',{bt:1,tws:1}],
+band:['Pęknięty pałąk lub zawias',{bt:1,wire:1}],
+quiet:['Grają cicho lub głucho',{bt:1,wire:1,tws:1}],
+hot:['Bateria spuchła, grzeje się lub dziwnie pachnie',{bt:1,tws:1}]};
+const check={
+side:k=>['Podłącz je do innego urządzenia. Jeśli tam grają, wina leży po stronie telefonu lub komputera.','Sprawdź w ustawieniach dostępności, czy balans lewo–prawo stoi na środku.',k=='wire'?'Poruszaj kablem przy wtyku i przy słuchawce. Jeśli dźwięk wraca, uszkodzony jest kabel.':k=='tws'?'Wyczyść suche styki w etui i sprawdź, czy obie słuchawki się ładują.':'Jeśli mają gniazdo na kabel, posłuchaj przez kabel. To pokaże, czy zawodzi łączność, czy głośnik.'],
+pads:()=>['Obejrzyj, jak są zamocowane. Poduszki często są na zatrzaski albo naciągane na rant, a gumki po prostu się zsuwa.','Zanotuj dokładny model. Zużyte poduszki zmieniają też brzmienie, więc wymiana może pomóc na dwa sposoby.'],
+batt:()=>['Zmierz, ile godzin naprawdę grają, i porównaj z danymi producenta.','Wyłącz funkcje, których nie używasz, na przykład redukcję hałasu, i sprawdź jeszcze raz.'],
+dead:k=>['Naładuj je innym kablem i z innego gniazdka.','Usuń je z listy urządzeń w telefonie i sparuj od nowa.','Zrób reset według instrukcji producenta.'],
+band:()=>['Sprawdź, czy pęknięcie nie odsłoniło przewodu. Jeśli tak, nie wyginaj pałąka.','Zbierz wszystkie odłamane kawałki. Ułatwią naprawę.'],
+quiet:k=>[k=='tws'?'Obejrzyj siatkę przy dobrym świetle. Usuń brud suchą, miękką szczoteczką, siatką do dołu.':'Sprawdź, czy poduszki dobrze przylegają i czy nic nie zasłania głośnika.','Sprawdź limit głośności w telefonie.','Porównaj z innymi słuchawkami na tym samym utworze.']};
+const fix={
+side:k=>k=='wire'?['Kabel odpinany: kup nowy z tym samym wtykiem.','Kabel stały: serwis elektroniczny może wlutować nowy odcinek.']:k=='tws'?['Zapytaj producenta, czy sprzedaje pojedynczą słuchawkę. Część firm to robi.']:['Zanieś je do serwisu elektroniki. Często winne jest pęknięte połączenie przewodu.'],
+pads:()=>['Kup poduszki lub gumki do swojego modelu, najlepiej od producenta. Zwykle wymienisz je bez narzędzi.'],
+batt:k=>k=='tws'?['W wielu takich słuchawkach baterie są wklejone. Zapytaj producenta o wymianę, zanim zaczniesz je otwierać.','Jeśli krótko trzyma tylko etui, zapytaj o samo etui.']:['Wymianę akumulatora zleć serwisowi. Przebity akumulator może się zapalić.','Jeśli słuchawki mają gniazdo na kabel, mogą nadal służyć jako przewodowe.'],
+dead:()=>['Zapytaj serwis o gniazdo ładowania i akumulator. To części, które mogą się zepsuć bez winy reszty.'],
+band:()=>['Zapytaj producenta o sam pałąk.','Pracownia druku 3D może zrobić obejmę albo zawias, jeśli część nie jest sprzedawana.'],
+quiet:k=>k=='tws'?['Wymień gumki, a w wybranych modelach także filtry siatkowe.']:['Wymień poduszki, jeśli są spłaszczone. Jeśli to nie pomoże, zapytaj serwis o głośnik.']};
+const ul=a=>'<ul>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+const letter=f=>`Reklamacja towaru niezgodnego z umową
+
+Dzień dobry,
+
+dnia [data] kupiłem/kupiłam w Państwa sklepie słuchawki [marka i model], numer zamówienia lub paragonu: [numer].
+
+Usterka: ${F[f][0].toLowerCase()}. Zauważyłem/zauważyłam ją dnia [data].
+
+Na podstawie art. 43d ustawy o prawach konsumenta żądam naprawy albo wymiany towaru. Proszę o odpowiedź w ciągu 14 dni i o informację, jak bezpłatnie przekazać Państwu słuchawki.
+
+[imię i nazwisko, telefon, adres]`;
+function faults(keep){const k=$('kind').value;$('fault').innerHTML=Object.entries(F).filter(([,v])=>v[1][k]).map(([i,v])=>`<option value="${i}">${v[0]}</option>`).join('');if(keep&&F[keep]&&F[keep][1][k])$('fault').value=keep}
+function draw(){const k=$('kind').value,f=$('fault').value,w=$('when').value,d=$('dmg').checked||f=='pads',hot=f=='hot';$('stop').hidden=!hot;
+const s=[];
+s.push(hot?['Sprawdź',0,'Pomiń. Tego nie sprawdza się samemu.']:['Sprawdź',1,'<p>Zacznij tutaj, to nic nie kosztuje.</p>'+ul(check[f](k))]);
+if(w=='new'&&!d)s.push(['Reklamuj',1,'<p>Możesz mieć prawo do bezpłatnej naprawy albo wymiany, nawet gdy skończyła się gwarancja producenta.</p>'+ul(['Napisz do sprzedawcy, a nie do producenta.','Podaj datę zakupu, model i opis usterki. Zażądaj naprawy albo wymiany.','Sprzedawca ma 14 dni na odpowiedź.',hot?'Napisz od razu, że chodzi o uszkodzony akumulator. Nie wysyłaj ich pocztą, dopóki sprzedawca nie powie, jak to zrobić bezpiecznie.':'Nie rozbieraj ich przed reklamacją.'])+'<details><summary>Gotowe pismo do sprzedawcy</summary><textarea id="let" rows="13" aria-label="Treść reklamacji"></textarea><button type="button" id="cp">Skopiuj pismo</button> <span id="ok" role="status"></span></details>']);
+else s.push(['Reklamuj',0,w=='new'?'Upadek, zalanie i zwykłe zużycie zazwyczaj nie dają prawa do reklamacji. Jeśli nie zgadzasz się z tym opisem, odznacz pole wyżej.':w=='old'?'Sprzedawca odpowiada za towar co do zasady przez 2 lata. Sprawdź jeszcze, czy producent nie dał dłuższej gwarancji.':'Tej drogi używa się wobec sklepu. Jeśli znajdziesz dowód zakupu sprzed mniej niż 2 lat, wróć tutaj.']);
+s.push(hot?['Napraw',0,'Nie naprawiaj ich samodzielnie. O wymianę akumulatora zapytaj tylko producenta albo serwis.']:['Napraw',1,ul(fix[f](k))]);
+s.push(hot?['Oddaj dalej',0,'Nie oddawaj nikomu słuchawek z uszkodzonym akumulatorem.']:['Oddaj dalej',1,'<p>Naprawa się nie opłaca? Uczciwie opisz usterkę i oddaj je lub sprzedaj na części. Dobry kabel, poduszki albo etui mogą uratować czyjeś słuchawki.</p>']);
+s.push(['Elektroodpady',1,'<p>Ostatni przystanek. Słuchawki nie mogą trafić do zwykłego kosza.</p>'+ul(['Duży sklep, który na sprzęt elektryczny przeznacza co najmniej 400 m², przyjmie za darmo urządzenie do 25 cm. Nie musisz nic kupować.','Możesz je też zawieźć do gminnego punktu selektywnej zbiórki odpadów.',hot?'Uprzedź pracownika, że akumulator jest uszkodzony, i nie wrzucaj go do otwartego pojemnika.':'Usuń je wcześniej z konta i telefonu, jeśli mają funkcję lokalizacji.'])]);
+let first=true;$('line').innerHTML=s.map(([t,on,h],i)=>{const c=on?(first?(first=false,'go'):''):'off';return`<li class="${c}" style="${on?'--c:'+C[i]:''}"><h2>${t}</h2>${on?h:'<p>'+h+'</p>'}</li>`}).join('');if($('let')){$('let').value=letter(f);$('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('let').value);$('ok').textContent='Skopiowane'}catch{$('let').select();$('ok').textContent='Zaznaczone. Skopiuj skrótem Ctrl+C.'}}}}
+$('kind').addEventListener('change',()=>{faults($('fault').value);draw()});
+for(const i of['fault','when','dmg'])$(i).addEventListener('change',draw);
+const H=window.claude?.hot,start=d=>{if(d&&d.k)$('kind').value=d.k;faults(d&&d.f);if(d&&d.w)$('when').value=d.w;$('dmg').checked=!!(d&&d.d);draw()};
+H?.snapshot?.(()=>({k:$('kind').value,f:$('fault').value,w:$('when').value,d:$('dmg').checked}));
+H?.ready?H.ready(start):start(H?.data);
+}</script></body></html>
