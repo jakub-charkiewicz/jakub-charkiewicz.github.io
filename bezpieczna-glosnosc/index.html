@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jak długo możesz bezpiecznie słuchać? Kalkulator głośności słuchawek</title>
+<meta name="description" content="Wybierz słuchawki, urządzenie i głośność, a kalkulator pokaże, ile minut dziennie możesz słuchać. Bezpłatnie, bez konta i bez reklam.">
+<link rel="canonical" href="https://jakub-charkiewicz.github.io/bezpieczna-glosnosc/">
+<link rel="alternate" hreflang="pl" href="https://jakub-charkiewicz.github.io/bezpieczna-glosnosc/">
+<link rel="alternate" hreflang="en" href="https://theaudiostuff.com/tools/safe-listening-calculator/">
+<style>
+:root{--bg:#fbf9f7;--fg:#1d1a18;--mut:#5f5853;--card:#fff;--in:#f3efeb;--line:#ddd6cf;--acc:#b85c00;--ok:#1b7a3d;--warn:#955f00;--bad:#c02a1c}
+@media(prefers-color-scheme:dark){:root{--bg:#121010;--fg:#f6f2ef;--mut:#c3bbb5;--card:#1f1c1b;--in:#2c2827;--line:#403a37;--acc:#fa9125;--ok:#55c57a;--warn:#f0b04a;--bad:#ff7466}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif}
+a{color:var(--acc)}
+.w{max-width:760px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line)}
+header .w{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:60px;flex-wrap:wrap}
+header a{color:var(--fg);text-decoration:none}
+header a.en{color:var(--mut);text-decoration:underline}
+h1{font-size:clamp(28px,5.4vw,42px);line-height:1.12;margin:36px 0 10px;letter-spacing:-.015em;text-wrap:balance}
+h2{font-size:23px;line-height:1.25;margin:44px 0 10px}
+p{margin:0 0 14px;max-width:66ch}
+.lead{color:var(--mut)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin:22px 0}
+.f{margin-bottom:20px}
+label,.lab{display:block;font-weight:600;margin-bottom:6px}
+select,input[type=number]{width:100%;font:inherit;color:var(--fg);background:var(--in);border:1px solid var(--line);border-radius:8px;padding:11px 12px;min-height:46px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media(max-width:560px){.three{grid-template-columns:1fr}}
+input[type=range]{width:100%;height:32px;accent-color:var(--acc);margin:0}
+.vl{display:flex;justify-content:space-between;align-items:baseline}
+output{font-variant-numeric:tabular-nums}
+.res{border-top:1px solid var(--line);margin:4px -20px 0;padding:20px 20px 0}
+.t{font-size:clamp(36px,9vw,56px);font-weight:700;line-height:1.08;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.s{color:var(--mut);font-size:15px}
+button{font:inherit;font-weight:600;border-radius:8px;padding:11px 16px;min-height:46px;cursor:pointer;border:1px solid var(--line);background:var(--in);color:var(--fg)}
+button.p{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.row>div{flex:1 1 130px}
+.bar{height:12px;border-radius:6px;background:var(--in);overflow:hidden;margin:14px 0 8px}
+.bar i{display:block;height:100%;width:0;background:var(--ok)}
+.bar i.warn{background:var(--warn)}.bar i.bad{background:var(--bad)}
+table{border-collapse:collapse;width:100%;max-width:440px;font-variant-numeric:tabular-nums}
+td,th{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line)}
+li{margin-bottom:7px;max-width:64ch}ul{padding-left:22px;margin:0 0 14px}
+footer{border-top:1px solid var(--line);margin-top:48px;padding:22px 0 44px;color:var(--mut);font-size:15px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="w"><a href="https://theaudiostuff.com/"><strong>The Audio Stuff</strong></a><a class="en" href="https://theaudiostuff.com/tools/safe-listening-calculator/" hreflang="en" lang="en">English version</a></div></header>
+<main class="w">
+<h1>Jak długo możesz bezpiecznie słuchać na swoich słuchawkach?</h1>
+<p class="lead">Wybierz słuchawki, urządzenie i głośność. Kalkulator pokaże, po jakim czasie przekroczysz dzienny limit.</p>
+
+<section class="box" aria-label="Kalkulator">
+<div class="f"><label for="hp">Słuchawki</label><select id="hp"></select></div>
+<div class="f three" id="cu" hidden>
+<div><label for="se">Czułość</label><input id="se" type="number" inputmode="decimal" min="60" max="140" step="0.1" value="100"></div>
+<div><label for="un">Jednostka</label><select id="un"><option value="0">dB/mW</option><option value="1">dB/V</option></select></div>
+<div><label for="im">Impedancja (Ω)</label><input id="im" type="number" inputmode="decimal" min="1" max="2000" step="0.1" value="32"></div>
+</div>
+<div class="f"><label for="sr">Urządzenie, do którego je podłączasz</label><select id="sr"></select></div>
+<div class="f" id="cv" hidden><label for="vo">Maksymalne napięcie wyjściowe (V RMS)</label><input id="vo" type="number" inputmode="decimal" min="0.05" max="110" step="0.01" value="1"></div>
+<div class="f"><div class="vl"><label for="vp">Głośność</label><output id="vpo" for="vp">50%</output></div><input id="vp" type="range" min="1" max="100" value="50"></div>
+<div class="res" aria-live="polite">
+<div class="s">Bezpieczny czas dziennie</div>
+<div class="t" id="tm">-</div>
+<p id="msg" style="margin:8px 0 6px"></p>
+<p class="s" id="lv" style="margin-bottom:0"></p>
+</div>
+</section>
+
+<p class="s">To szacunek z danych technicznych, a nie pomiar przy uchu. Kalkulator liczy dla najgłośniejszego możliwego tonu. Muzyka jest średnio cichsza, więc przy muzyce prawdziwy czas jest zwykle dłuższy.</p>
+
+<h2>Ile limitu zużyłeś dzisiaj?</h2>
+<p>Dodaj każde słuchanie z ustawieniami wybranymi wyżej. Zapis zostaje tylko na tym urządzeniu i zeruje się o północy.</p>
+<section class="box" aria-label="Dzienny limit">
+<div class="row"><div><label for="mi">Ile minut słuchałeś?</label><input id="mi" type="number" inputmode="numeric" min="1" max="1440" value="30"></div><button class="p" id="ad" type="button">Dodaj</button><button id="un2" type="button" disabled>Cofnij</button></div>
+<div class="bar" aria-hidden="true"><i id="br"></i></div>
+<p id="ds" aria-live="polite" style="margin:0">Nie dodałeś jeszcze żadnego słuchania.</p>
+</section>
+
+<h2>Dlaczego sam procent nie wystarczy</h2>
+<p>Często słyszymy: ustaw głośność na 50 albo 60 procent. Te same 50 procent daje jednak zupełnie inny poziom na różnych słuchawkach. W porównaniu danych 52 modeli, przy tym samym urządzeniu i tej samej głośności, różnica między najcichszym a najgłośniejszym sięgnęła 39 dB.</p>
+<p>Każde 3 dB więcej skraca bezpieczny czas o połowę:</p>
+<table><thead><tr><th scope="col">Poziom dźwięku</th><th scope="col">Czas dziennie</th></tr></thead><tbody><tr><td>85 dB</td><td>8 godzin</td></tr><tr><td>88 dB</td><td>4 godziny</td></tr><tr><td>91 dB</td><td>2 godziny</td></tr><tr><td>94 dB</td><td>1 godzina</td></tr><tr><td>100 dB</td><td>15 minut</td></tr><tr><td>106 dB</td><td>niecałe 4 minuty</td></tr></tbody></table>
+
+<h2>Co możesz zrobić od razu</h2>
+<ul>
+<li>Ścisz o kilka kroków. Nawet niewielka zmiana wyraźnie wydłuża bezpieczny czas.</li>
+<li>W hałasie nie podkręcaj głośności. Lepiej pomogą słuchawki, które dobrze odcinają otoczenie.</li>
+<li>Rób przerwy. Liczy się suma z całego dnia.</li>
+<li>Szum w uszach albo stłumiony słuch po słuchaniu to znak, że było za głośno. Jeśli nie mijają, zbadaj słuch.</li>
+</ul>
+
+<h2>Czego ten kalkulator nie powie</h2>
+<ul>
+<li>Nie zmierzy głośności w Twoim uchu. Wynik zależy też od dopasowania słuchawek i nagrania.</li>
+<li>Zakłada, że 50% na suwaku to połowa napięcia. W wielu telefonach suwak działa inaczej i wtedy jest ciszej, niż pokazuje wynik.</li>
+<li>Nie zastępuje badania słuchu ani porady lekarza. Wrażliwość na hałas jest różna u różnych osób.</li>
+<li>Słuchawek Bluetooth nie da się tak policzyć, bo mają własny wzmacniacz.</li>
+</ul>
+
+<h2>Skąd są te liczby</h2>
+<ul>
+<li><a href="https://www.cdc.gov/niosh/publications/numbered/98-126.html">NIOSH 98-126</a>: limit 85 dBA przez 8 godzin, a każde 3 dB więcej skraca czas o połowę. To amerykańska norma dla miejsc pracy.</li>
+<li><a href="https://www.who.int/publications/i/item/9789241515276">Standard bezpiecznego słuchania WHO i ITU</a>: 80 dBA przez 40 godzin w tygodniu dla dorosłych.</li>
+<li>Czułość i impedancja słuchawek pochodzą z danych producentów. Wyjątkiem są Apple EarPods, które mają wartość zmierzoną.</li>
+</ul>
+</main>
+<footer><div class="w">Autor: <a href="https://theaudiostuff.com/authors/jakub-charkiewicz/">Jakub Charkiewicz</a>, The Audio Stuff. Bez konta, bez reklam i bez linków partnerskich.</div></footer>
+<script>
+(function(){
+var HP=[["7Hz Salnotes Zero",108.0,1,32.0,0],["7Hz Timeless (planar IEM)",104.0,0,14.8,0],["AKG K371",114.0,1,32.0,0],["AKG K701 / K702",105.0,1,62.0,0],["Apple EarPods (3.5 mm)",118.0,1,42.0,0],["Audeze LCD-5",90.0,0,14.0,0],["Audeze LCD-X (2021)",103.0,0,20.0,0],["Audio-Technica ATH-M50x",99.0,0,38.0,0],["Beyerdynamic DT 770 Pro (250 Ω)",96.0,0,250.0,0],["Beyerdynamic DT 770 Pro (80 Ω)",96.0,0,80.0,0],["Beyerdynamic DT 880 (250 Ω)",96.0,0,250.0,0],["Beyerdynamic DT 880 (600 Ω)",96.0,0,600.0,0],["Beyerdynamic DT 990 (600 Ω)",96.0,0,600.0,0],["Campfire Audio Andromeda Emerald Sea",132.5,1,6.375,0],["Dan Clark Audio AEON 2",92.0,0,13.0,0],["Dan Clark Audio Stealth",86.0,0,23.0,0],["Focal Clear Mg",104.0,0,55.0,0],["Focal Stellia",106.0,0,35.0,0],["Focal Utopia (2022)",104.0,0,80.0,0],["Grado SR80x",99.8,0,38.0,0],["HIFIMAN Ananda Nano",94.0,0,14.0,0],["HIFIMAN Ananda Stealth",93.0,0,16.0,0],["HIFIMAN Arya Organic",94.0,0,16.0,0],["HIFIMAN Arya Stealth",94.0,0,32.0,0],["HIFIMAN Arya Unveiled",94.0,0,27.0,0],["HIFIMAN Audivina",97.0,0,20.0,0],["HIFIMAN Edition XS",92.0,0,18.0,0],["HIFIMAN HE1000 Stealth",93.0,0,32.0,0],["HIFIMAN HE1000se",96.0,0,35.0,0],["HIFIMAN HE400se",91.0,0,32.0,0],["HIFIMAN Sundara",92.0,0,32.0,0],["HIFIMAN Sundara Closed-back",98.0,0,20.0,0],["HIFIMAN Susvara",83.0,0,60.0,0],["Kiwi Ears Atheia",102.0,0,32.0,1],["Kiwi Ears Orchestra Lite",112.0,0,18.0,1],["KZ ZSN Pro 2",108.0,0,26.0,1],["Meze 105 Silva",112.0,0,42.0,0],["Meze Empyrean II",90.0,0,32.0,0],["Moondrop Aria (2nd gen)",122.0,1,32.0,0],["Moondrop Blessing 3",120.0,1,14.8,0],["Moondrop Chu II",119.0,1,18.0,0],["Sennheiser HD 560S",110.0,1,120.0,0],["Sennheiser HD 58X Jubilee",104.0,1,150.0,0],["Sennheiser HD 600",97.0,1,300.0,0],["Sennheiser HD 650 / HD 6XX",103.0,1,300.0,0],["Sennheiser HD 660S2",104.0,1,300.0,0],["Sennheiser HD 800 S",102.0,1,300.0,0],["Sennheiser HD 820",103.0,1,300.0,0],["Shure SE215",107.0,0,17.0,0],["Shure SE846 Gen 2",114.0,0,9.0,0],["Simgot EM6L",119.0,1,26.0,0],["Sony MDR-7506",106.0,0,63.0,0],["TINHIFI T6",108.0,0,32.0,0],["Truthear Hexa",120.0,1,20.5,0],["Verum Audio Verum 1",107.0,0,8.0,0]],SRC=[["Telefon, gniazdo 3,5 mm (typowe)",[[16,0.7]],0],["MacBook, gniazdo 3,5 mm (od 2021)",[[15,1.1291589790636216],[30,1.25],[149,1.25],[150,3]],0],["Przejściówka Apple USB-C (wersja europejska)",[[16,0.5]],0],["Przejściówka Apple USB-C (wersja spoza Europy)",[[32,1]],0],["Moondrop Dawn Pro (3,5 mm)",[[300,2]],1],["FiiO KA17 (wyjście zbalansowane)",[[16,2.7129319932501073],[32,4.560701700396552],[300,5.196152422706632]],0],["AudioQuest DragonFly Cobalt",[[25,1.1510864433221337],[300,2.1]],0],["Questyle M15C (wyjście zbalansowane)",[[300,3.5828759398003163]],1],["iFi Go Bar (wyjście zbalansowane)",[[32,3.8987177379235853],[600,7.2]],0],["FiiO M11S",[[16,2.1908902300206643],[32,2.5298221281347035],[300,2.6267851073127395]],0],["JDS Atom Amp+",[[32,5.656854249492381],[300,8.62554346113913],[600,9.05]],0],["FiiO K7 (wyjście zbalansowane)",[[32,8],[300,13.3]],0],["Schiit Magni Piety",[[16,4.381780460041329],[32,5.656854249492381],[600,10.954451150103322]],0],["RME ADI-2 DAC FS (Hi-Power)",[[16,3.847076812334269],[32,5.900508452667448],[100,9.75]],0],["Topping A90 Discrete (wyjście zbalansowane)",[[16,12.521980673998822],[32,14.642404174178502],[300,17.3]],0]];
+var $=function(i){return document.getElementById(i)},L10=Math.log10;
+var n1=function(x){return x.toFixed(1).replace('.',',')};
+HP.forEach(function(h,i){$('hp').add(new Option(h[0],i))});$('hp').add(new Option('Inne: wpiszę dane sam','x'));
+SRC.forEach(function(s,i){$('sr').add(new Option(s[0],i))});$('sr').add(new Option('Inne: wpiszę napięcie sam','x'));
+$('hp').value=HP.findIndex(function(h){return h[0].indexOf('Apple EarPods')===0});
+function volts(s,z){var o=s[1];if(s[2])return o[o.length-1][1];z=Math.max(z,o[0][0]);if(z<=o[0][0])return o[0][1];
+ for(var i=1;i<o.length;i++){var a=o[i-1],b=o[i];if(z<=b[0])return a[1]*Math.pow(b[1]/a[1],Math.log(z/a[0])/Math.log(b[0]/a[0]))}return o[o.length-1][1]}
+function mins(l){return 480/Math.pow(2,(l-85)/3)}
+function pl(n,a,b,c){var d=n%10,h=n%100;return n===1?a:(d>1&&d<5&&(h<12||h>14)?b:c)}
+function txt(m){if(m>=1440)return 'cały dzień';if(m<1/60)return 'poniżej sekundy';if(m<1)return Math.max(1,Math.round(m*60))+' s';m=Math.round(m);if(m<60)return m+' min';var h=Math.floor(m/60),r=m%60;return h+' godz.'+(r?' '+r+' min':'')}
+var cur=NaN;
+function calc(){
+ var ch=$('hp').value==='x',cs=$('sr').value==='x';$('cu').hidden=!ch;$('cv').hidden=!cs;
+ var h=ch?['',parseFloat($('se').value),+$('un').value,parseFloat($('im').value),0]:HP[$('hp').value];
+ var v=cs?parseFloat($('vo').value):+volts(SRC[$('sr').value],h[3]).toFixed(2),p=+$('vp').value;
+ $('vpo').textContent=p+'%';$('vp').setAttribute('aria-valuetext',p+' procent');
+ if(!(h[1]>0&&h[3]>0&&v>0)){cur=NaN;$('tm').textContent='-';$('tm').className='t';$('msg').textContent='Wpisz czułość, impedancję i napięcie większe od zera.';$('lv').textContent='';return}
+ var u=v*p/100,mw=h[2]?h[1]+10*L10(h[3]/1000):h[1];cur=mw+10*L10(Math.max(1e-9,u*u/h[3]*1000));
+ var m=mins(cur),c=cur>100?'bad':cur>85?'warn':'ok';
+ $('tm').textContent=txt(m);$('tm').className='t '+c;
+ $('msg').textContent=m>=1440?'Przy tej głośności możesz słuchać cały dzień.':m>=480?'To spokojny poziom, poniżej granicy 85 dB.':m>=60?'Możesz słuchać dłużej, ale pilnuj sumy z całego dnia.':m>=15?'Wystarczy na krótkie słuchanie. Ścisz, jeśli chcesz słuchać dłużej.':'To bardzo głośno. Ścisz, zanim zaczniesz słuchać.';
+ $('lv').textContent='Szacowany poziom przy uchu: '+n1(cur)+' dB.'+(h[4]?' Producent nie podał jednostki czułości tego modelu, więc wynik jest mniej pewny.':'');
+}
+function day(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+var K='tas-dawka-pl',log=[];try{var j=JSON.parse(localStorage.getItem(K));if(j&&j.d===day()&&Array.isArray(j.e))log=j.e.filter(function(e){return isFinite(e.l)&&isFinite(e.m)})}catch(e){}
+function dose(){try{localStorage.setItem(K,JSON.stringify({d:day(),e:log}))}catch(e){}
+ var s=log.reduce(function(a,e){return a+e.m/mins(e.l)},0)*100,c=s>=100?'bad':s>=70?'warn':'';
+ $('br').style.width=Math.min(100,s)+'%';$('br').className=c;$('un2').disabled=!log.length;
+ var q=s>=1000?'ponad 1000':s>=10?String(Math.round(s)):n1(s);
+ $('ds').textContent=log.length?'Zużyte '+q+'% dziennego limitu ('+log.length+' '+pl(log.length,'słuchanie','słuchania','słuchań')+').'+(s>=100?' Limit przekroczony. Daj uszom odpocząć.':''):'Nie dodałeś jeszcze żadnego słuchania.'}
+['hp','se','un','im','sr','vo','vp'].forEach(function(i){$(i).addEventListener('input',calc);$(i).addEventListener('change',calc)});
+$('ad').addEventListener('click',function(){var m=Math.round(parseFloat($('mi').value));if(!(m>0)||!isFinite(cur)){$('mi').focus();return}log.push({l:cur,m:Math.min(1440,m)});dose()});
+$('un2').addEventListener('click',function(){log.pop();dose()});
+calc();dose();
+})();
+</script>
+</body>
+</html>
