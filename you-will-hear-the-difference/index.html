@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>You Will Hear the Difference: an interactive listening story</title>
+<meta name="description" content="A sign in a shop makes a promise about sound. Test it with your own ears, then decide what to ask. An interactive story by Jakub Charkiewicz.">
+<link rel="canonical" href="https://jakub-charkiewicz.github.io/you-will-hear-the-difference/">
+<style>
+:root{--bg:#14110f;--fg:#f4ede4;--mut:#b9aea2;--line:#453c35;--gold:#e8b04b;--panel:#211c19;--good:#7fc79a;--red:#ef8a72}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--fg);font:20px/1.6 Georgia,"Iowan Old Style","Times New Roman",serif;min-height:100vh;display:flex;flex-direction:column}
+main{flex:1;width:100%;max-width:700px;margin:0 auto;padding:7vh 24px 48px}
+h1{font-size:clamp(42px,9vw,76px);line-height:1.02;letter-spacing:-.02em;margin:0 0 22px;font-weight:700;text-wrap:balance}
+h2{font-size:clamp(28px,5vw,38px);line-height:1.15;margin:0 0 18px;font-weight:700;outline:none;text-wrap:balance}
+p{margin:0 0 18px}
+.m{color:var(--mut)}
+.u,button,.tag{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.u{font-size:16px;line-height:1.5}
+button{font-size:17px;font-weight:600;min-height:50px;padding:12px 20px;border-radius:4px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer;text-align:left}
+button:hover{border-color:var(--gold)}
+button.go{background:var(--gold);border-color:var(--gold);color:#1b1408}
+button[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin:22px 0}
+.row>*{flex:1 1 150px}
+.row.n>*{flex:0 0 auto}
+.row.col{flex-direction:column}.row.col>*{flex:0 0 auto}
+.sign{border:2px solid var(--gold);color:var(--gold);padding:22px 24px;margin:26px 0;font-size:clamp(24px,4.6vw,34px);line-height:1.2;text-align:center}
+canvas{display:block;width:100%;height:92px;margin:20px 0 6px}
+.dots{display:flex;gap:8px;margin:20px 0}
+.dots i{width:22px;height:22px;border-radius:50%;border:2px solid var(--line)}
+.dots i.y{background:var(--good);border-color:var(--good)}.dots i.x{background:transparent;border-color:var(--red);position:relative}
+.dots i.x:after{content:"";position:absolute;inset:7px 2px;background:var(--red);height:3px}
+.dots i.c{border-color:var(--gold)}
+.hist{display:grid;grid-template-columns:repeat(11,1fr);gap:5px;align-items:end;height:170px;margin:26px 0 4px}
+.hist b{display:block;background:var(--line)}
+.hist b.me{background:var(--gold)}
+.ax{display:grid;grid-template-columns:repeat(11,1fr);gap:5px;text-align:center}
+.card{background:var(--panel);padding:18px 20px;margin:12px 0;border-radius:4px}
+.card p{margin:0 0 10px}
+.card .row{margin:0}
+.fb{min-height:1.5em;color:var(--mut)}
+footer{max-width:700px;width:100%;margin:0 auto;padding:16px 24px 28px;color:var(--mut)}
+a{color:var(--gold)}
+#prog{height:3px;background:var(--panel)}#prog i{display:block;height:100%;width:0;background:var(--gold)}
+@media(prefers-reduced-motion:no-preference){#prog i{transition:width .3s}}
+</style>
+</head>
+<body>
+<div id="prog" aria-hidden="true"><i></i></div>
+<main id="m" aria-live="off"></main>
+<footer class="u" id="ft">Best with headphones. About eight minutes.</footer>
+<noscript><p style="padding:24px">This story needs JavaScript, because it plays sound.</p></noscript>
+<script>
+(function(){
+var M=document.getElementById('m'),bar=document.querySelector('#prog i'),ac,B={},src,gainN,raf,S={first:null,score:0,hits:[]};
+var el=function(h){M.innerHTML=h;var t=M.querySelector('h2');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}scrollTo(0,0)};
+var $=function(q){return M.querySelector(q)},$$=function(q){return [].slice.call(M.querySelectorAll(q))};
+function on(q,f){$$(q).forEach(function(b){b.addEventListener('click',function(){f(b)})})}
+function pg(n){bar.style.width=n/8*100+'%'}
+
+/* sound: six seconds of plucked strings and a shaker, made in the browser */
+function render(){
+ var sr=ac.sampleRate,n=Math.floor(sr*6),o=new OfflineAudioContext(1,n,sr),b=o.createBuffer(1,n,sr),d=b.getChannelData(0);
+ var notes=[196,246.94,293.66,392,329.63,293.66,246.94,220,196,293.66,392,493.88],i,j,h,seed=7,rnd=function(){seed=(seed*16807)%2147483647;return seed/1073741823.5-1};
+ notes.forEach(function(f,k){var s=Math.floor(k*.46*sr);for(h=1;h<=40;h++){var fr=f*h*(1+.00012*h*h);if(fr>sr*.45)break;var a=.17/Math.pow(h,1.15),w=2*Math.PI*fr/sr,dc=Math.exp(-(1.6+h*.32)/sr),e=a;for(j=0;s+j<n&&j<sr*1.6;j++){d[s+j]+=e*Math.sin(w*j)*Math.min(1,j/60);e*=dc}}});
+ for(i=0;i<24;i++){var st=Math.floor(i*.23*sr+.02*sr),am=i%2?.05:.1,p1=0,p2=0;for(j=0;j<sr*.09&&st+j<n;j++){var r=rnd(),y=r-1.72*p1+.75*p2;p2=p1;p1=r;d[st+j]+=y*am*.4*Math.exp(-j/(sr*.02))*Math.min(1,j/40)}}
+ var pk=0;for(i=0;i<n;i++)pk=Math.max(pk,Math.abs(d[i]));var fd=Math.floor(sr*.25);for(i=0;i<n;i++){d[i]*=.32/pk;if(i>n-fd)d[i]*=(n-i)/fd}
+ return b}
+function low(b,fc){var o=new OfflineAudioContext(1,b.length,b.sampleRate),s=o.createBufferSource(),p=s,q=[.5062,.5612,.7071,1.1013,3.1962];s.buffer=b;q.forEach(function(x){var f=o.createBiquadFilter();f.type='lowpass';f.frequency.value=fc;f.Q.value=20*Math.log10(x);p.connect(f);p=f});p.connect(o.destination);s.start();return o.startRendering()}
+function start(){ac=ac||new (window.AudioContext||window.webkitAudioContext)();return ac.resume().then(function(){if(B.full)return;B.full=render();return Promise.all([low(B.full,4000),low(B.full,14000)]).then(function(r){B.dull=r[0];B.cut=r[1]})})}
+function stop(){if(src){try{src.onended=null;src.stop()}catch(e){}src=null}cancelAnimationFrame(raf);$$('[data-p]').forEach(function(b){b.setAttribute('aria-pressed','false')})}
+function play(buf,g,btn){stop();ac.resume();src=ac.createBufferSource();gainN=ac.createGain();var an=ac.createAnalyser();an.fftSize=1024;src.buffer=buf;gainN.gain.value=g;src.connect(gainN);gainN.connect(an);an.connect(ac.destination);src.start();if(btn)btn.setAttribute('aria-pressed','true');src.onended=stop;draw(an)}
+function draw(an){var c=$('canvas');if(!c)return;var x=c.getContext('2d'),r=Math.min(2,devicePixelRatio||1),w=c.clientWidth,h=92;c.width=w*r;c.height=h*r;x.scale(r,r);var a=new Uint8Array(an.fftSize);(function f(){if(!src)return;raf=requestAnimationFrame(f);an.getByteTimeDomainData(a);x.clearRect(0,0,w,h);x.strokeStyle='#e8b04b';x.lineWidth=2;x.beginPath();for(var i=0;i<a.length;i+=2){var y=h/2+(a[i]-128)/128*h*1.25;i?x.lineTo(i/a.length*w,y):x.moveTo(0,y)}x.stroke()})()}
+var CV='<canvas aria-hidden="true"></canvas>';
+
+function cover(){pg(0);M.innerHTML='<h1>You Will Hear the Difference</h1><p>A sign in a shop makes a promise about sound. This story lets you test it with your own ears.</p><p class="m u">There is sound in this story. Turn your volume down now, then bring it up to a comfortable level when the music starts.</p><div class="row n"><button class="go" id="s">Walk into the shop</button></div>';
+ $('#s').onclick=function(){this.disabled=true;this.textContent='Tuning the strings';var b=this;setTimeout(function(){start().then(shop,function(){b.textContent='This browser cannot play the sound'})},30)}}
+
+function shop(){pg(1);var loud=Math.random()<.5?0:1;S.loud=loud;
+ el('<h2>The sign</h2><p>Two music players stand on the shelf. They look the same. One costs 199 euros. The other costs 399 euros and has a small gold badge.</p><div class="sign">You will hear the difference</div><p>The assistant hands you a pair of headphones and plays you both.</p>'+CV+'<div class="row"><button data-p="0">Player on the left</button><button data-p="1">Player on the right</button></div><p id="q" hidden>Which one sounds better to you?</p><div class="row" id="c" hidden><button data-c="0">The left one</button><button data-c="1">The right one</button><button data-c="2">They sound the same</button></div>');
+ var h={};on('[data-p]',function(b){var i=+b.dataset.p;play(B.full,i===loud?1:.8,b);h[i]=1;if(h[0]&&h[1])$('#q').hidden=$('#c').hidden=false});
+ on('[data-c]',function(b){S.first=+b.dataset.c;stop();trick()})}
+
+function trick(){pg(2);var side=S.loud?'right':'left',t=S.first===2?'<p>You said they sound the same. You were close. It was the same recording both times.</p><p>The only change was the volume. The '+side+' player was a little louder, by about 2 decibels.</p>':S.first===S.loud?'<p>You chose the '+side+' one. It was the same recording both times.</p><p>The '+side+' player was only a little louder, by about 2 decibels. Many people hear a small step in volume as better sound: clearer, wider, more alive.</p>':'<p>You chose the '+(S.loud?'left':'right')+' one. It was the same recording both times.</p><p>The other player was a little louder, by about 2 decibels. That often wins. This time it did not win with you.</p>';
+ el('<h2>Nothing was better</h2>'+t+'<p>So a quick listen in a shop proves very little. You knew which player was which, and the volumes did not match. To check the sign, you need a fairer test.</p><div class="row n"><button class="go" id="n">Show me a fairer test</button></div>');$('#n').onclick=practice}
+
+function practice(){pg(3);var x=Math.random()<.5?0:1,w=[B.full,B.dull];
+ el('<h2>A, B and X</h2><p>A and B are different. X is a secret copy of one of them. You can play all three as often as you like. Then you say which one X is.</p><p>Nobody tells you the price. Nobody tells you which one is supposed to win.</p><p class="m">This first one is easy. In B, the high sounds are gone.</p>'+CV+'<div class="row"><button data-p="0">Play A</button><button data-p="1">Play B</button><button data-p="x">Play X</button></div><div class="row"><button data-c="0">X is A</button><button data-c="1">X is B</button></div><p class="fb u" id="f" role="status"></p><div class="row n"><button class="go" id="n" hidden>Now the real one</button></div>');
+ on('[data-p]',function(b){play(b.dataset.p==='x'?w[x]:w[+b.dataset.p],1,b)});
+ on('[data-c]',function(b){if(+b.dataset.c===x){stop();$('#f').textContent='Right. You heard it, and you can prove it.';$$('[data-c]').forEach(function(k){k.disabled=true});$('#n').hidden=false;$('#n').focus()}else $('#f').textContent='Not this time. Play A, then B, and listen to the shaker. Then try X again.'});
+ $('#n').onclick=brief}
+
+function brief(){pg(4);el('<h2>Ten rounds</h2><p>This time the change is small. In one version, everything above about 14 kilohertz is gone. That is the very top of what people hear, and many adults hear little of it.</p><p>You get ten rounds. We fix that number now, before you start, so that nobody can stop at a lucky moment.</p><p class="m">If you cannot hear a change, guess. Guesses are part of the test. Keep the volume comfortable: turning it up is not the way to win.</p><div class="row n"><button class="go" id="n">Start round one</button></div>');S.score=0;S.hits=[];$('#n').onclick=rounds}
+
+function rounds(){pg(4+S.hits.length/10);var k=S.hits.length,w=[B.full,B.cut],x=Math.random()<.5?0:1,d='';for(var i=0;i<10;i++)d+='<i class="'+(i<k?(S.hits[i]?'y':'x'):i===k?'c':'')+'"></i>';
+ el('<h2>Round '+(k+1)+' of 10</h2><div class="dots" role="img" aria-label="'+S.score+' right so far out of '+k+'">'+d+'</div>'+CV+'<div class="row"><button data-p="0">Play A</button><button data-p="1">Play B</button><button data-p="x">Play X</button></div><div class="row"><button data-c="0" disabled>X is A</button><button data-c="1" disabled>X is B</button></div><p class="fb u" id="f">Play X at least once before you answer.</p>');
+ on('[data-p]',function(b){var p=b.dataset.p;play(p==='x'?w[x]:w[+p],1,b);if(p==='x'){$$('[data-c]').forEach(function(c){c.disabled=false});$('#f').textContent=''}});
+ on('[data-c]',function(b){stop();var ok=+b.dataset.c===x;S.hits.push(ok);if(ok)S.score++;S.hits.length<10?rounds():result()})}
+
+function ch(n,k){var r=1;for(var i=1;i<=k;i++)r=r*(n-i+1)/i;return r}
+function result(){pg(5);var s=S.score,p=0,h='',a='',i,mx=ch(10,5);for(i=s;i<=10;i++)p+=ch(10,i)/1024;for(i=0;i<=10;i++){h+='<b class="'+(i===s?'me':'')+'" style="height:'+Math.max(2,ch(10,i)/mx*100)+'%"></b>';a+='<span>'+i+'</span>'}
+ var pc=p*100,q=pc>=99.5?'almost every time':pc<1?'about '+Math.max(1,Math.round(p*1000))+' times in 1,000':'about '+Math.round(pc)+' times in 100';
+ var t=s>=9?'<p>That is hard to do by luck. On these headphones, with this sound, you very probably hear the change.</p>':s>=7?'<p>That is a good score, but luck can still do it. To be sure, you would need more rounds.</p>':s>=4?'<p>That is what guessing looks like. It does not mean your ears are bad. It means that this change, on these headphones, made no difference that you could show.</p>':'<p>That is lower than most people get by guessing. It is only bad luck: a low score does not mean you hear less.</p>';
+ el('<h2>You got '+s+' of 10</h2><div class="hist" role="img" aria-label="How often a coin gets each score from 0 to 10. Your score is '+s+'.">'+h+'</div><div class="ax u" aria-hidden="true">'+a+'</div><p class="u m">The bars show how often a tossed coin would get each score. Yours is in gold.</p><p>A coin would do at least this well '+q+'.</p>'+t+'<div class="row n"><button class="go" id="n">What do the studies say?</button></div>');$('#n').onclick=studies}
+
+function studies(){pg(6);var s=S.score;el('<h2>Six out of ten</h2><p>This was not a test of the gold badge. The badge is about sounds far higher still, above what people are usually said to hear. Your browser and your headphones may not even play them.</p><p>But others have run that test. In 2016 the researcher Joshua Reiss combined 18 experiments with more than 400 listeners and more than 12,500 trials. People could tell high-resolution sound from CD quality slightly more often than by guessing.</p><p>Trained listeners did best. They were right about 60 percent of the time. That is six out of ten. You got '+(s===10?'ten':s)+' in our easier test.</p><p>So there is a small difference that some people sometimes catch, after training. Now read the sign again.</p><div class="sign">You will hear the difference</div><div class="row n"><button class="go" id="n">Look at the box</button></div>');$('#n').onclick=box}
+
+function box(){pg(7);var L=[['Plays files up to 24-bit/96 kHz',0,'A specification. A lab can check it, and you can compare it.'],['Studio quality you can hear',1,'A promise. It says something about you, not about the player.'],['Response up to 40 kHz',0,'A specification. It says what comes out, not what you will notice.'],['You will hear the difference',1,'A promise. Somebody should be able to show the evidence.']],h='';
+ L.forEach(function(l,i){h+='<div class="card" data-i="'+i+'"><p>“'+l[0]+'”</p><div class="row"><button data-c="0">Specification</button><button data-c="1">Promise</button></div><p class="fb u" role="status" style="margin:10px 0 0"></p></div>'});
+ el('<h2>Four sentences on a box</h2><p>Some sentences describe the player. Others tell you what you will experience. Sort them.</p>'+h+'<div class="row n"><button class="go" id="n" disabled>Go back to the assistant</button></div>');var done={};
+ on('.card button',function(b){var c=b.closest('.card'),l=L[+c.dataset.i];[].forEach.call(c.querySelectorAll('button'),function(k){k.setAttribute('aria-pressed',k===b)});c.querySelector('.fb').textContent=(+b.dataset.c===l[1]?'':'Look again. ')+l[2];done[c.dataset.i]=1;if(Object.keys(done).length===4)$('#n').disabled=false});
+ $('#n').onclick=ask}
+
+function ask(){pg(7.6);el('<h2>What do you say?</h2><p>The assistant is waiting. The sign has not changed, but you know more now. You scored '+S.score+' of 10, and you have seen what luck looks like.</p><div class="row col"><button data-c="0">“Can I compare them without knowing which is which?”</button><button data-c="1">“What is that sentence based on?”</button><button data-c="2">“I will take the cheaper one.”</button></div>');
+ on('[data-c]',function(b){end(+b.dataset.c)})}
+
+function end(i){pg(8);var t=['<p>The assistant thinks about it. Then she turns the players around so that you cannot see the badge, and sets the volumes to match.</p><p>It takes five minutes. Whatever you hear now is yours, and not the sign’s.</p>','<p>The assistant does not know. Most people who sell things were never asked.</p><p>But it is a fair question, and European law takes it seriously. Authorities can already ask a trader for the evidence behind a factual claim. If the evidence is missing or too weak, the claim can be treated as untrue. For sound, that power is rarely used.</p>','<p>You pay 199 euros and leave with the plain box. Perhaps you missed something. If so, it is something that trained listeners catch six times in ten.</p><p>The sign stays where it was, for the next person.</p>'][i];
+ el('<h2>'+['Behind the counter','A fair question','The plain box'][i]+'</h2>'+t+'<p>Nobody has to ban the badge. A badge can say what a device does. When a sign says what <em>you</em> will hear, it should be ready to show how it knows.</p><div class="row n"><button class="go" id="r">Back to the start</button><button id="a">Choose another question</button></div><div class="u m" style="margin-top:44px"><p>By <a href="https://theaudiostuff.com/authors/jakub-charkiewicz/">Jakub Charkiewicz</a>. The story grows out of his article <a href="https://eualive.net/can-you-hear-hi-res-europes-consumer-law-and-the-audio-claims-nobody-checks/">Can you hear “Hi-Res”?</a> (EUalive, 2026) and his free <a href="https://theaudiostuff.com/tools/abx-test/">ABX blind test</a>, where you can test your own music.</p><p>The shop and its sign are invented. The studies are real: J. D. Reiss, “A Meta-Analysis of High Resolution Audio Perceptual Evaluation”, Journal of the Audio Engineering Society, 2016.</p><p>Made with AI. Jakub Charkiewicz wrote the article and built the blind test. An AI assistant turned them into this story and wrote its text and code.</p><p>Nothing you did here was saved or sent.</p></div>');
+ $('#r').onclick=cover;$('#a').onclick=ask}
+cover();
+})();
+</script>
+</body>
+</html>
