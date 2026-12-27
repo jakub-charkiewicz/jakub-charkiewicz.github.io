@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A manual that travels by sound</title>
+<link rel="canonical" href="https://jakub-charkiewicz.github.io/manual-by-sound/">
+<meta name="description" content="Prototype. Write one line of advice, play it out loud, and another phone can read it from the sound. No network needed.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7d64a,#16130a);--ink:light-dark(#16130a,#f7d64a);--pan:light-dark(#fff,#262110);--txt:light-dark(#16130a,#fbf3d0)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Courier Prime","Courier New",monospace}
+main{max-width:860px;margin:0 auto;padding:36px 20px 60px}
+h1{font-size:clamp(34px,7vw,64px);line-height:1;margin:0 0 14px;letter-spacing:-.03em;text-wrap:balance}
+p{max-width:60ch;margin:0 0 14px}
+canvas{display:block;width:100%;height:210px;margin:18px 0;background:var(--ink)}
+label{font-weight:700;display:block;margin-bottom:6px}
+textarea{width:100%;font:inherit;font-size:20px;padding:12px;border:3px solid var(--ink);background:var(--pan);color:var(--txt);border-radius:0;resize:vertical}
+.r{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+button{font:inherit;font-weight:700;padding:12px 18px;min-height:48px;border:3px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.s{background:transparent;color:var(--ink)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:4px dashed var(--ink);outline-offset:3px}
+#log{list-style:none;margin:20px 0 0;padding:0}#log li{border-top:3px solid var(--ink);padding:12px 0;overflow-wrap:anywhere}
+small{font-size:15px}h2{font-size:22px;margin:34px 0 8px}
+</style></head><body><main>
+<h1>A manual that travels by sound</h1>
+<p>The network is down. You know one useful thing. Write it, play it out loud, and any phone in the room that has this page open can read it from the sound.</p>
+<label for="t">One line for the manual</label>
+<textarea id="t" rows="2" maxlength="90">Boil water for one minute before you drink it.</textarea>
+<div class="r"><button id="play">Play it out loud</button><button id="listen" class="s">Listen with the microphone</button><button id="self" class="s">Test without a second phone</button></div>
+<canvas id="c" role="img" aria-label="The message as two melodies: each column is one letter"></canvas>
+<p id="st" role="status">Each letter is two notes. Keep the volume comfortable: it does not need to be loud.</p>
+<h2>What this phone has heard</h2>
+<ol id="log" aria-live="polite"><li>Nothing yet.</li></ol>
+<p><small>Prototype by Jakub Charkiewicz, 2026. Produced with the help of AI. The page is one file: save it, and it opens without a network. The microphone works when the page comes from a secure address, and in some browsers from a saved file. The sound is analysed on this device and is not recorded or sent.</small></p>
+</main><script>{
+const $=i=>document.getElementById(i),SYM=.08,F=(v,k)=>1500+v*1900+k*93.75;
+// ramka: 2 znaki startu, długość, tekst UTF-8, suma kontrolna
+const START=[0x5a,0xa5],pack=s=>{const b=[...new TextEncoder().encode(s)].slice(0,200),h=b.reduce((a,x)=>(a*31+x)&255,7);return[...START,b.length,...b,h]};
+let ac,wake;const ctx=()=>{ac??=new(window.AudioContext||webkitAudioContext)();ac.resume();return ac};
+function synth(b,sr){const N=Math.round(sr*SYM),d=new Float32Array(N*b.length+Math.round(sr*.2));b.forEach((x,i)=>{for(let j=0;j<N;j++){const t=j/sr,e=Math.min(1,j/(sr*.006),(N-j)/(sr*.006));d[i*N+j]=.17*e*(Math.sin(2*Math.PI*F(0,x>>4)*t)+Math.sin(2*Math.PI*F(1,x&15)*t))}});return d}
+function tone(d,o,n,f,sr){const w=2*Math.PI*f/sr,c=2*Math.cos(w);let a=0,b=0;for(let i=0;i<n;i++){const q=(d[o+i]||0)*(.5-.5*Math.cos(2*Math.PI*i/(n-1)))+c*a-b;b=a;a=q}return a*a+b*b-c*a*b}
+function sym(d,o,sr){const N=Math.round(sr*SYM),g=Math.round(N*.18),n=N-g;let out=0,conf=1;for(let v=0;v<2;v++){let m=0,k0=0,s=0;for(let k=0;k<16;k++){const p=tone(d,o+g,n,F(v,k),sr);s+=p;if(p>m){m=p;k0=k}}conf=Math.min(conf,m/(s+1e-12));out=out<<4|k0}return[out,conf]}
+// szuka początku, potem czyta całą ramkę
+function read(d,sr,from=0){const N=Math.round(sr*SYM),step=Math.round(N/8);for(let o=from;o+N*4<=d.length;o+=step){const[a,ca]=sym(d,o,sr);if(a!==START[0]||ca<.35)continue;let best=null;for(let q=o;q<o+N;q+=step){const x=sym(d,q,sr),y=sym(d,q+N,sr);if(x[0]===START[0]&&y[0]===START[1]&&(!best||x[1]+y[1]>best[1]))best=[q,x[1]+y[1]]}if(!best)continue;const q=best[0],len=sym(d,q+2*N,sr)[0];if(!len||len>200)continue;if(q+N*(len+4)>d.length)return{wait:q};const b=[];for(let i=0;i<len;i++)b.push(sym(d,q+(3+i)*N,sr)[0]);const h=sym(d,q+(3+len)*N,sr)[0];if(b.reduce((a,x)=>(a*31+x)&255,7)===h)return{text:new TextDecoder().decode(new Uint8Array(b)),end:q+N*(len+4)};o=q+N}return null}
+let first=true;function heard(t){if(first){$('log').textContent='';first=false}const li=document.createElement('li');li.textContent=t;$('log').prepend(li)}
+function draw(pos=-1){const c=$('c'),r=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;c.width=w*r;c.height=h*r;const x=c.getContext('2d');x.scale(r,r);const b=pack($('t').value),cw=w/b.length,st=getComputedStyle(document.body);x.fillStyle=st.backgroundColor;b.forEach((v,i)=>{x.globalAlpha=pos<0||i<=pos?1:.3;for(const[n,k]of[[0,v>>4],[1,v&15]]){const y=h-10-((n*17+k)/33)*(h-24);x.fillRect(i*cw+1,y,Math.max(2,cw-2),6)}});x.globalAlpha=1}
+$('play').onclick=()=>{const a=ctx(),b=pack($('t').value),d=synth(b,a.sampleRate),u=a.createBuffer(1,d.length,a.sampleRate);u.copyToChannel(d,0);const s=a.createBufferSource();s.buffer=u;s.connect(a.destination);const t0=a.currentTime+.05;s.start(t0);$('play').disabled=true;$('st').textContent='Playing. Hold the other phone within a few steps.';(function f(){const p=(a.currentTime-t0)/SYM;draw(p);if(p<b.length)requestAnimationFrame(f);else{draw();$('play').disabled=false;$('st').textContent='Done. Play it again if the other phone missed it.'}})()};
+$('self').onclick=()=>{const sr=44100,p=Math.round(sr*.37),d=synth(pack($('t').value),sr),e=new Float32Array(d.length+p+sr);for(let i=0;i<d.length;i++){e[i+p]+=d[i];e[i+p+500]+=.45*d[i];e[i+p+1010]+=.3*d[i]}for(let i=0;i<e.length;i++)e[i]+=(Math.random()-.5)*.25;const r=read(e,sr);if(r?.text){heard(r.text);$('st').textContent='This phone read its own message through a made-up echo and noise.'}else $('st').textContent='The noise won this time. Try again.'};
+$('listen').onclick=async()=>{if(wake){wake();wake=null;$('listen').textContent='Listen with the microphone';$('st').textContent='Stopped listening.';return}try{const a=ctx(),m=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}),src=a.createMediaStreamSource(m),p=a.createScriptProcessor(4096,1,1),sr=a.sampleRate,max=sr*20;let buf=new Float32Array(0),n=0;p.onaudioprocess=e=>{const x=e.inputBuffer.getChannelData(0),nb=new Float32Array(Math.min(max,buf.length+x.length));const keep=nb.length-x.length;nb.set(buf.subarray(buf.length-keep));nb.set(x,keep);buf=nb;if(++n%6)return;const r=read(buf,sr);if(r?.text){heard(r.text);$('st').textContent='Heard one. Still listening.';buf=buf.slice(Math.min(buf.length,r.end))}else if(!r)buf=buf.slice(Math.max(0,buf.length-Math.round(sr*.5)))};src.connect(p);p.connect(a.destination);wake=()=>{p.disconnect();src.disconnect();m.getTracks().forEach(t=>t.stop())};$('listen').textContent='Stop listening';$('st').textContent='Listening. Play a message on another phone.'}catch{$('st').textContent='This browser did not open the microphone. You can still use the test button.'}};
+$('t').oninput=()=>draw();addEventListener('resize',()=>draw());draw();
+}</script></body></html>
