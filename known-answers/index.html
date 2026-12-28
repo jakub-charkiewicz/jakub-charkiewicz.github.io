@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Known Answers: a pilot</title>
+<meta name="description" content="Three case cards that show how calculators written with AI were checked, and what the checks missed.">
+<style>
+:root{--ink:#17201c;--mut:#54615a;--line:#cfd8d2;--bg:#fff;--card:#f3f7f4;--g:#0b6b45;--a:#8a5200;--r:#a32a1f}
+@media(prefers-color-scheme:dark){:root{--ink:#e9f0ec;--mut:#a5b3ab;--line:#33413a;--bg:#111714;--card:#19211d;--g:#66cf9f;--a:#e9b45c;--r:#f0897d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "Source Serif 4",Charter,Georgia,serif}
+main{max-width:46rem;margin:0 auto;padding:3.5rem 1.25rem 5rem}h1{font-size:clamp(2.1rem,6vw,3.2rem);line-height:1.08;margin:0 0 1rem;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:1.45rem;line-height:1.25;margin:0 0 .4rem}.lead{font-size:1.2rem;color:var(--mut);margin:0 0 2.5rem}
+article{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1.5rem;margin:0 0 1.5rem}
+dl{margin:1rem 0 0;display:grid;grid-template-columns:9.5rem 1fr;gap:.55rem 1rem}dt{color:var(--mut);font-size:.92rem;padding-top:.12rem}dd{margin:0}
+.v{font-weight:700}.ok{color:var(--g)}.wa{color:var(--a)}.no{color:var(--r)}a{color:inherit;text-underline-offset:3px}section{margin-top:3rem}
+code{font:.88em ui-monospace,Menlo,Consolas,monospace}ol{padding-left:1.3rem}li{margin:.35rem 0}
+@media(max-width:560px){dl{grid-template-columns:1fr;gap:.1rem}dd{margin-bottom:.7rem}}
+</style></head><body><main>
+<h1>Known Answers</h1>
+<p class="lead">When an AI writes both the code and its tests, a green test can mean very little. These three cards show what happened when I compared AI-written calculators with answers that came from somewhere else.</p>
+
+<article><h2>1. How long can you listen?</h2>
+<dl><dt>Tool</dt><dd><a href="../bezpieczna-glosnosc/">Safe listening calculator (Polish)</a></dd>
+<dt>Outside answer</dt><dd>Table 1-1 in <a href="https://www.cdc.gov/niosh/publications/numbered/98-126.html">NIOSH 98-126</a>, 80 to 111 dBA</dd>
+<dt>Check</dt><dd>The calculator’s own function, run against all 32 rows</dd>
+<dt>Result</dt><dd><span class="v ok">31 of 32 agree.</span> At 99 dBA the table says 18 min 59 s. The calculator says 18 min 54 s.</dd>
+<dt>Why</dt><dd>The formula printed next to the table also gives 18 min 54 s, so the calculator follows the formula and the table row is off by 5 seconds.</dd>
+<dt>Lesson</dt><dd>A trusted source can contain a slip. Write down who was right and how you decided.</dd></dl></article>
+
+<article><h2>2. Half volume is not half voltage</h2>
+<dl><dt>Tool</dt><dd>The same calculator</dd>
+<dt>Outside answer</dt><dd>None yet. This needs a meter and real phones.</dd>
+<dt>Check</dt><dd>Changed one assumption: what the middle of the volume slider means</dd>
+<dt>Result</dt><dd><span class="v wa">The code is consistent, the answer may not be.</span> For one common pair of earphones on a 1 V source, half voltage gives 112 dB and about one minute. A tenth of the voltage gives 98 dB and about 24 minutes.</dd>
+<dt>Why</dt><dd>The code assumes that half the slider is half the voltage. Many devices do not work that way.</dd>
+<dt>Lesson</dt><dd>Tests written from the code repeat its assumptions. List the assumptions next to the result.</dd></dl></article>
+
+<article><h2>3. The perfect score nobody should trust</h2>
+<dl><dt>Tool</dt><dd><a href="../manual-by-sound/">A page that sends short texts by sound</a></dd>
+<dt>Outside answer</dt><dd>None. The same AI wrote the code and the simulated room.</dd>
+<dt>Check</dt><dd>144 simulated messages with echo and noise</dd>
+<dt>Result</dt><dd><span class="v no">144 of 144 correct, and still unproven.</span> It has not been tested between two real phones.</dd>
+<dt>Why</dt><dd>Code and test share an author, so they share its blind spots.</dd>
+<dt>Lesson</dt><dd>Say who wrote the test. A perfect score from the same author is a starting point.</dd></dl></article>
+
+<section><h2>Fill in your own card</h2><ol>
+<li><strong>Tool.</strong> What does it calculate, and what did the AI write?</li>
+<li><strong>Outside answer.</strong> Which correct answers did you get without the AI: a published table, a measurement, a calculation by hand?</li>
+<li><strong>Check.</strong> What exactly did you compare, and can someone else run it?</li>
+<li><strong>Result.</strong> How many answers agreed? Show the ones that did not.</li>
+<li><strong>Why.</strong> Was the code wrong, the source, or an assumption?</li>
+<li><strong>Lesson.</strong> What would you do differently next time?</li></ol>
+<p>Run card 1 yourself with <code>node check.js</code>. The files are in the <a href="https://github.com/jakub-charkiewicz/jakub-charkiewicz.github.io/tree/main/known-answers">public repository</a>.</p></section>
+<section><p>Jakub Charkiewicz, December 2026. Prepared with the help of Claude, which also wrote the code that is checked here. Text: CC BY 4.0. Code: MIT.</p></section>
+</main></body></html>
