@@ -1,0 +1,4 @@
+Sound model (loaded from huggingface.co): YAMNet, TensorFlow Model Garden authors, Apache License 2.0, ONNX conversion by audiojs (huggingface.co/audiojs/yamnet).
+Class names: AudioSet ontology, Google, CC BY-SA 4.0.
+Runtime (loaded from jsdelivr.net): ONNX Runtime Web, Microsoft, MIT License.
+app.js bundles @audio/neural-tag (Apache License 2.0), ONNX Runtime Web (MIT) and code by Jakub Charkiewicz.

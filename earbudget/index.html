@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EarBudget: how much loud sound do you have left today?</title>
+<meta name="description" content="A working prototype. It recognises the sound around you on your own device and turns loudness and time into one simple budget.">
+<link rel="canonical" href="https://jakub-charkiewicz.github.io/earbudget/">
+<style>
+:root{--bg:#fbf9f7;--fg:#1d1a18;--mut:#5f5853;--card:#fff;--in:#f3efeb;--line:#ddd6cf;--acc:#b85c00;--ok:#1b7a3d;--warn:#955f00;--bad:#c02a1c}
+@media(prefers-color-scheme:dark){:root{--bg:#121010;--fg:#f6f2ef;--mut:#c3bbb5;--card:#1f1c1b;--in:#2c2827;--line:#403a37;--acc:#fa9125;--ok:#55c57a;--warn:#f0b04a;--bad:#ff7466}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif}
+a{color:var(--acc)}
+.w{max-width:760px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line)}
+header .w{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:60px;flex-wrap:wrap}
+header a{color:var(--fg);text-decoration:none}
+header a.en{color:var(--mut);text-decoration:underline}
+h1{font-size:clamp(28px,5.4vw,42px);line-height:1.12;margin:36px 0 10px;letter-spacing:-.015em;text-wrap:balance}
+h2{font-size:23px;line-height:1.25;margin:44px 0 10px}
+p{margin:0 0 14px;max-width:66ch}
+.lead{color:var(--mut)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin:22px 0}
+.f{margin-bottom:20px}
+label,.lab{display:block;font-weight:600;margin-bottom:6px}
+select,input[type=number]{width:100%;font:inherit;color:var(--fg);background:var(--in);border:1px solid var(--line);border-radius:8px;padding:11px 12px;min-height:46px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media(max-width:560px){.three{grid-template-columns:1fr}}
+input[type=range]{width:100%;height:32px;accent-color:var(--acc);margin:0}
+.vl{display:flex;justify-content:space-between;align-items:baseline}
+output{font-variant-numeric:tabular-nums}
+.res{border-top:1px solid var(--line);margin:4px -20px 0;padding:20px 20px 0}
+.t{font-size:clamp(36px,9vw,56px);font-weight:700;line-height:1.08;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.s{color:var(--mut);font-size:15px}
+button{font:inherit;font-weight:600;border-radius:8px;padding:11px 16px;min-height:46px;cursor:pointer;border:1px solid var(--line);background:var(--in);color:var(--fg)}
+button.p{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.row>div{flex:1 1 130px}
+.bar{height:12px;border-radius:6px;background:var(--in);overflow:hidden;margin:14px 0 8px}
+.bar i{display:block;height:100%;width:0;background:var(--ok)}
+.bar i.warn{background:var(--warn)}.bar i.bad{background:var(--bad)}
+table{border-collapse:collapse;width:100%;max-width:440px;font-variant-numeric:tabular-nums}
+td,th{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line)}
+li{margin-bottom:7px;max-width:64ch}ul{padding-left:22px;margin:0 0 14px}
+footer{border-top:1px solid var(--line);margin-top:48px;padding:22px 0 44px;color:var(--mut);font-size:15px}
+[hidden]{display:none!important}
+
+.bat{margin:0 0 18px}.bat .vl{font-weight:600}.bat .big{font-size:clamp(40px,10vw,60px);line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.bat .bar{height:26px;border-radius:8px}.bar i{transition:width .3s}.bar i.ok{background:var(--ok)}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+.fl{position:relative;display:inline-flex;align-items:center}.fl input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.fl span{font-weight:600;border-radius:8px;padding:11px 16px;border:1px solid var(--line);background:var(--in)}.fl:focus-within span{outline:3px solid var(--acc);outline-offset:2px}
+.ck{display:flex;gap:10px;align-items:flex-start;font-weight:400}.ck input{width:20px;height:20px;margin:3px 0 0;accent-color:var(--acc);flex:none}
+.m{font-size:20px;line-height:1.45;font-weight:600;margin:10px 0 14px}
+.wide{max-width:none}
+</style>
+</head>
+<body>
+<header><div class="w"><a href="https://theaudiostuff.com/"><strong>The Audio Stuff</strong></a><span class="s">Working prototype</span></div></header>
+<main class="w">
+<h1>How much loud sound do you have left today?</h1>
+<p class="lead">EarBudget turns loudness and time into one budget, like a battery. It can also recognise the kind of sound around you. The recording is processed on your device and is never uploaded.</p>
+
+<section class="box" aria-label="Your budget">
+<div class="bat"><div class="vl"><span>Left today</span><output class="big" id="dt"></output></div><div class="bar"><i id="bt"></i></div></div>
+<div class="vl"><span>Left this week</span><output id="dw"></output></div><div class="bar"><i id="bw"></i></div>
+<div class="f" style="margin:18px 0 0"><label for="mo">Who is listening?</label><select id="mo"><option value="adult">Adult</option><option value="child">Child, or someone who wants extra care</option></select></div>
+</section>
+
+<section class="box" aria-label="The sound around you">
+<h2 style="margin-top:0">1. What do you hear?</h2>
+<div class="row" style="margin-bottom:12px"><button class="p" id="mic" type="button">Listen for 6 seconds</button><span class="fl"><input type="file" id="file" accept="audio/*" aria-label="Choose an audio file"><span>Use an audio file</span></span></div>
+<p class="s" id="st" role="status">The first use downloads the sound model, about 22 MB, from Hugging Face and jsDelivr.</p>
+<div class="f"><label for="ki">Situation</label><select id="ki"><option value="phones">Music or video on headphones</option><option value="venue">Music at a concert, club or party</option><option value="motors">Traffic, motors or machines</option><option value="voices">Voices or a crowd</option></select></div>
+
+<h2>2. How loud is it?</h2>
+<div class="f"><div class="vl"><label for="lv">Level</label><output id="lo" for="lv"></output></div><input id="lv" type="range" min="60" max="115" step="1" value="88"></div>
+<div class="f"><label for="un">Where does this number come from?</label><select id="un"><option value="2">A sound level meter</option><option value="5" selected>A phone app or a headphone calculator</option><option value="10">My guess</option></select></div>
+<p class="s">For headphones, estimate the level with the <a href="https://theaudiostuff.com/tools/safe-listening-calculator/">safe listening calculator</a>. A web page cannot read a true level from an uncalibrated microphone, so this one does not pretend to.</p>
+
+<div class="res"><div class="s">Time you can plan for</div><div class="t" id="time"></div><p class="s" id="range"></p>
+<label class="ck"><input type="checkbox" id="ev"><span>This is a special event. Let me use what is left of the whole week.</span></label></div>
+</section>
+
+<section class="box" aria-label="Advice">
+<h2 style="margin-top:0">3. What to do now</h2>
+<p class="m" id="msg" aria-live="polite"></p>
+<div class="row"><div><label for="la">Message language</label><select id="la"><option value="en">English</option><option value="pl">Polski</option></select></div><button type="button" id="say">Say it aloud</button></div>
+</section>
+
+<section class="box" aria-label="Log">
+<h2 style="margin-top:0">4. Add it to your week</h2>
+<div class="row"><div><label for="mi">Minutes at this level</label><input id="mi" type="number" inputmode="numeric" min="1" max="1440" value="30"></div><button class="p" type="button" id="add">Add</button><button type="button" id="clr">Clear all</button></div>
+<p class="bad" id="er" role="alert" hidden>Enter between 1 and 1440 minutes.</p>
+<ul id="log" style="margin-top:16px"></ul><p class="s" id="none" style="margin-top:16px">Nothing added in the last 7 days.</p>
+</section>
+
+<h2>How the budget works</h2>
+<p>The <a href="https://www.who.int/publications/i/item/9789241515276">WHO-ITU safe listening standard</a> allows 80 dB for 40 hours a week for adults and 75 dB for 40 hours a week for children. Every 3 dB more halves the time. Today's share is one seventh of the week. These are fixed rules. The AI only recognises the sound, and it never sets a limit.</p>
+<h2>How well does the recognition work?</h2>
+<p>The model is YAMNet, a small open network from Google. I tested this prototype on 1,600 clips from the public ESC-50 collection. The score threshold and the groups were chosen on 400 other clips.</p>
+<table class="wide"><thead><tr><th>Clips</th><th>Right group</th><th>"Not sure"</th></tr></thead><tbody><tr><td>Traffic, motors, machines (320)</td><td>90%</td><td>6%</td></tr><tr><td>Clapping and laughter (64)</td><td>86%</td><td>14%</td></tr><tr><td>Other sounds, such as rain or animals (1,216)</td><td>–</td><td>84%</td></tr></tbody></table>
+<p style="margin-top:14px">My first version tried to separate traffic from machines and failed: 43% of machine clips were called traffic. Now both share one group, because the advice is the same. Wind and sea waves are still sometimes taken for motors. ESC-50 has no music or speech group, so I have not measured those yet.</p>
+<h2>What it is not</h2>
+<p>EarBudget is not a medical device or a certified sound level meter. If you have sudden hearing loss, ear pain or ringing that does not go away, see a doctor. Do not wait for an app.</p>
+</main>
+<footer><div class="w">Made by Jakub Charkiewicz, <a href="https://theaudiostuff.com/">The Audio Stuff</a>. Sound model: <a href="https://github.com/tensorflow/models/tree/master/research/audioset/yamnet">YAMNet</a> (Apache 2.0), converted by <a href="https://huggingface.co/audiojs/yamnet">audiojs</a>. Test clips: <a href="https://github.com/karolpiczak/ESC-50">ESC-50</a> by Karol J. Piczak. Your log stays in this browser.</div></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
